@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mop Up Campaign — Testing & Results</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F7F9;--surface:#fff;--ink:#111827;--ink2:#4B5563;--ink3:#9CA3AF;--rule:#E5E7EB;--bark:#2563EB;--bark-light:#EFF6FF;--good:#16A34A;--good-bg:#F0FDF4;--bad:#DC2626;--bad-bg:#FEF2F2;--amber:#D97706;--amber-bg:#FFFBEB;--neutral:#6B7280;--neutral-bg:#F9FAFB;--polaris:#7C3AED;--polaris-bg:#F5F3FF;--leadgen:#0891B2;--leadgen-bg:#ECFEFF;--sans:'Inter',-apple-system,sans-serif;--mono:'JetBrains Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.6}
+.header{background:var(--ink);padding:22px 36px}
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#6B7280;margin-bottom:6px}
+.header h1{font-size:21px;font-weight:700;color:#fff;letter-spacing:-.02em}
+.header-link{color:#60A5FA;text-decoration:none;font-size:11px;font-family:var(--mono);margin-top:8px;display:inline-block}
+.header-link:hover{text-decoration:underline}
+.meta-row{display:flex;gap:22px;margin-top:10px;flex-wrap:wrap}
+.meta-item{font-size:11px;color:#4B5563;font-family:var(--mono)}
+.meta-item strong{color:#9CA3AF;display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px}
+.tabs{background:var(--surface);border-bottom:1px solid var(--rule);display:flex;padding:0 36px;position:sticky;top:0;z-index:100;overflow-x:auto}
+.tab{font-size:12px;font-weight:500;color:var(--ink3);padding:13px 18px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s}
+.tab:hover{color:var(--ink)}.tab.active{color:var(--bark);border-bottom-color:var(--bark)}
+.page{display:none;padding:28px 36px 60px;max-width:1000px;margin:0 auto}.page.active{display:block}
+.sec-eye{font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink3);margin-bottom:5px}
+.sec-title{font-size:18px;font-weight:700;color:var(--ink);letter-spacing:-.01em;margin-bottom:4px}
+.sec-sub{font-size:13px;color:var(--ink2);margin-bottom:20px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:18px 20px;margin-bottom:14px}
+.test-card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin-bottom:22px}
+.test-head{padding:15px 22px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.test-title{font-size:15px;font-weight:700}
+.test-period{font-size:11px;color:var(--ink3);font-family:var(--mono);margin-top:3px}
+.test-body{padding:20px 22px}
+.hyp{background:var(--bark-light);border-left:3px solid var(--bark);border-radius:0 6px 6px 0;padding:12px 15px;font-size:13px;color:var(--ink2);margin-bottom:15px;line-height:1.6}
+.hyp-label{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--bark);margin-bottom:4px;display:block}
+.verdict{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;font-family:var(--mono)}
+.v-win{background:var(--good-bg);color:var(--good)}.v-fail{background:var(--bad-bg);color:var(--bad)}
+.v-pending{background:var(--amber-bg);color:var(--amber)}.v-mixed{background:var(--neutral-bg);color:var(--neutral)}
+.pill{display:inline-block;font-size:10px;font-weight:600;font-family:var(--mono);padding:2px 10px;border-radius:20px;margin-right:6px}
+.pp{background:var(--polaris-bg);color:var(--polaris)}.lp{background:var(--leadgen-bg);color:var(--leadgen)}
+.ph{background:#FEF9C3;color:#854D0E}.pm{background:#E0F2FE;color:#0369A1}.pl{background:#FCE7F3;color:#9D174D}
+.rb{border-radius:8px;padding:13px 15px;margin-bottom:11px}
+.rg{background:var(--good-bg);border:1px solid #86EFAC}.rb-bad{background:var(--bad-bg);border:1px solid #FCA5A5}
+.rn{background:var(--neutral-bg);border:1px solid var(--rule)}
+.rl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-family:var(--mono);margin-bottom:4px;display:block}
+.rg .rl{color:var(--good)}.rb-bad .rl{color:var(--bad)}.rn .rl{color:var(--neutral)}
+.rb p,.rb-bad p,.rn p{font-size:12px;color:var(--ink2);line-height:1.6;margin:0}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-size:9px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);padding:8px 11px;text-align:right;border-bottom:1px solid var(--rule);background:var(--bg);white-space:nowrap}
+th.tl{text-align:left}
+td{padding:8px 11px;text-align:right;border-bottom:1px solid var(--rule);font-family:var(--mono);color:var(--ink2)}
+td.tl{text-align:left;font-family:var(--sans);font-weight:500;color:var(--ink)}
+tr:last-child td{border-bottom:none}
+.tw{overflow-x:auto;margin-bottom:14px;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.sl-box{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.sl-group{font-size:10px;font-weight:600;color:var(--bark);margin-bottom:4px}
+.mono9{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
+code{font-family:var(--mono);font-size:12px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:4px 8px;display:block;margin-bottom:4px;line-height:1.5}
+.idc{font-family:var(--mono);font-size:11px;border-radius:4px;padding:3px 10px;display:inline-block;margin-right:6px;margin-bottom:4px}
+.idc-c{background:#EFF6FF;border:1px solid #93C5FD;color:var(--bark)}
+.idc-t{background:var(--good-bg);border:1px solid #86EFAC;color:var(--good)}
+.ids{margin-top:13px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+.info{background:var(--amber-bg);border:1px solid #FCD34D;border-radius:8px;padding:12px 15px;font-size:13px;color:#92400E;margin-bottom:16px;line-height:1.5}
+.ns{background:var(--bg);border-radius:8px;padding:13px 15px;margin-top:13px}
+.ns ul{padding-left:18px}.ns li{font-size:13px;color:var(--ink2);line-height:1.7;margin-bottom:3px}
+hr.dv{border:none;border-top:1px solid var(--rule);margin:24px 0}
+.above{color:var(--good);font-weight:600}.below{color:var(--bad);font-weight:600}
+.itbl-link{font-size:11px;font-family:var(--mono);color:#1e40af;text-decoration:none;background:#EFF6FF;border:1px solid #93C5FD;border-radius:4px;padding:2px 8px;display:inline-block;margin-right:5px;margin-bottom:4px}
+.itbl-link:hover{background:#DBEAFE}
+/* Email preview */
+.ep-wrap{border-radius:8px;overflow:hidden;cursor:pointer}
+.ep-wrap:hover .ep-bar{opacity:.85}
+.ep-bar{padding:7px 12px;font-size:11px;font-family:var(--mono);border-top:1px solid var(--rule);transition:opacity .15s}
+.ep-ctrl{border:2px solid var(--rule)}.ep-ctrl .ep-bar{background:var(--bg);color:var(--bark)}
+.ep-bad{border:2px solid #FCA5A5}.ep-bad .ep-bar{background:var(--bad-bg);color:var(--bad)}
+.ep-good{border:2px solid #86EFAC}.ep-good .ep-bar{background:var(--good-bg);color:var(--good)}
+.push-mock{background:#1f2733;border-radius:12px;padding:14px 16px;max-width:260px}
+@media(max-width:700px){.g2,.g3{grid-template-columns:1fr}.header{padding:20px 16px}.page{padding:20px 16px 60px}.tabs{padding:0 16px}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="eyebrow">Bark · CRM · Internal</div>
+  <h1>Mop Up Campaign — Testing &amp; Results</h1>
+  <a class="header-link" href="https://app.iterable.com/workflows/713025/edit?workflowType=Published&mode=beta" target="_blank">↗ Open Journey 713025 in Iterable</a>
+  <div class="meta-row">
+    <div class="meta-item"><strong>Campaign</strong>Buyer Mop Up (cleaning)</div>
+    <div class="meta-item"><strong>Audiences</strong>Lead Gen &amp; Polaris</div>
+    <div class="meta-item"><strong>Test period</strong>June – August 2026</div>
+    <div class="meta-item"><strong>Status</strong>Tests 1–2 complete · Tests 3 in progress</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('bench',this)">Benchmarking</div>
+  <div class="tab" onclick="showTab('leadgen',this)">Lead Gen Tests</div>
+  <div class="tab" onclick="showTab('polaris',this)">Polaris Tests</div>
+</div>
+
+<!-- ═══ BENCHMARKING ═══ -->
+<div class="page active" id="tab-bench">
+  <div style="margin-bottom:24px">
+    <div class="sec-eye">Step 1</div>
+    <div class="sec-title">Propensity Score Benchmarking</div>
+    <div class="sec-sub">June 2026 — baseline rates before testing begins</div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:13px;font-weight:600;margin-bottom:12px">June 2026 benchmarks — Polaris &amp; Lead Gen</div>
+    <div class="tw">
+      <table>
+        <thead><tr><th class="tl" style="min-width:180px">Metric</th><th><span class="pill pp">Polaris</span></th><th><span class="pill lp">Lead Gen</span></th></tr></thead>
+        <tbody>
+          <tr><td class="tl">Open rate</td><td>1.52%</td><td>1.00%</td></tr>
+          <tr><td class="tl">Click to open rate</td><td>1.48%</td><td>0.49%</td></tr>
+          <tr><td class="tl">Bounce rate</td><td>0.49%</td><td>0.37%</td></tr>
+          <tr><td class="tl">Unsub rate</td><td>0.13%</td><td>0.05%</td></tr>
+          <tr><td class="tl">Revenue per 1k sends</td><td>£9.07</td><td>£35.48</td></tr>
+          <tr><td class="tl">Projects per 1k sends</td><td>1.40</td><td>2.55</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:11px;color:var(--ink3);font-family:var(--mono)">Polaris revenue/1k is higher due to AU market pricing. Polaris OR is lower due to audience maturity.</p>
+    <div style="margin-top:16px">
+      <div class="mono9">Campaigns used in benchmarking</div>
+      <a class="itbl-link" href="https://app.iterable.com/campaigns/17988536" target="_blank">↗ Polaris control: 17988536</a>
+      <a class="itbl-link" href="https://app.iterable.com/campaigns/14548366" target="_blank">↗ Lead Gen control: 14548366</a>
+    </div>
+  </div>
+
+  <!-- Email previews side by side -->
+  <div style="margin-bottom:16px">
+    <div class="mono9" style="margin-bottom:10px">Campaign email previews — scroll within each to view full email</div>
+    <div class="g2">
+      <div>
+        <div class="mono9" style="color:var(--polaris);margin-bottom:5px">Polaris — 17988536</div>
+        <div class="ep-wrap ep-ctrl">
+          <iframe id="ep-polaris-ctrl" style="width:100%;height:300px;border:none;display:block;overflow-y:auto"></iframe>
+          <div class="ep-bar">Polaris control email · Template 23410592 · Scroll to view full</div>
+        </div>
+      </div>
+      <div>
+        <div class="mono9" style="color:var(--leadgen);margin-bottom:5px">Lead Gen — 14548366</div>
+        <div class="ep-wrap ep-ctrl">
+          <iframe id="ep-lg-ctrl" style="width:100%;height:300px;border:none;display:block;overflow-y:auto"></iframe>
+          <div class="ep-bar">Lead Gen control email · Template 18975115 · Scroll to view full</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="dv">
+
+  <div style="margin-bottom:14px">
+    <div class="sec-eye">Rationale</div>
+    <div class="sec-title" style="font-size:17px">Purpose of the propensity score split</div>
+  </div>
+  <div class="card">
+    <p style="font-size:13px;color:var(--ink2);line-height:1.7">By splitting the targeting of the Mop Up campaign by propensity score, we can understand how a buyer's engagement group responds differently to cross-sell campaigns. High engaged groups will incur a stronger engagement and cross-sell rate compared to mid and low groups. The goal is to tailor content and send strategy per group — improving overall conversion vs. a single-version benchmark.</p>
+  </div>
+
+  <hr class="dv">
+
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+    <div>
+      <div class="sec-eye">Propensity score split results</div>
+      <div class="sec-title" style="font-size:17px">Propensity Score Split Results</div>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button onclick="setPropAud('polaris',this)" id="btn-polaris" style="font-family:var(--mono);font-size:11px;font-weight:600;padding:6px 16px;border-radius:20px;cursor:pointer;border:2px solid var(--polaris);background:var(--polaris);color:#fff;transition:all .15s">Polaris</button>
+      <button onclick="setPropAud('leadgen',this)" id="btn-leadgen" style="font-family:var(--mono);font-size:11px;font-weight:600;padding:6px 16px;border-radius:20px;cursor:pointer;border:2px solid var(--leadgen);background:var(--surface);color:var(--leadgen);transition:all .15s">Lead Gen</button>
+    </div>
+  </div>
+
+  <!-- Polaris panel -->
+  <div id="prop-polaris">
+    <div style="font-size:13px;color:var(--ink3);margin-bottom:14px;font-family:var(--mono)">Directionally positive for High group, but sample size too small to be conclusive</div>
+    <div class="test-card">
+      <div class="test-head">
+        <div><span class="pill pp">Polaris</span><span class="test-title">Propensity Score Split</span><div class="test-period">June 2026</div></div>
+        <span class="verdict v-mixed">📊 Directional only</span>
+      </div>
+      <div class="test-body">
+        <div class="tw"><table>
+          <thead><tr><th class="tl">Group</th><th>Volume</th><th>Open rate</th><th>CTOR</th><th>Bounce</th><th>Unsub</th><th>Revenue/1k</th><th>Projects/1k</th><th>vs benchmark</th></tr></thead>
+          <tbody>
+            <tr><td class="tl"><span class="pill ph">High</span></td><td>515</td><td>3.93%</td><td>0.98%</td><td>0.36%</td><td>0.12%</td><td>£62.0</td><td>3.88</td><td class="above">↑ above</td></tr>
+            <tr><td class="tl"><span class="pill pm">Mid</span></td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+            <tr><td class="tl"><span class="pill pl">Low</span></td><td>1,114</td><td>1.17%</td><td>0%</td><td>0.53%</td><td>0.26%</td><td>£0</td><td>0</td><td class="below">↓ below</td></tr>
+          </tbody>
+        </table></div>
+        <div class="g2">
+          <div class="rb rg"><span class="rl">High group</span><p>£62/1k — best value-per-buyer. OR 3.93% is ~3× Lead Gen benchmark. Only ~2 barks off 515 buyers — directional only. Performs well vs benchmark on OR and revenue.</p></div>
+          <div class="rb rb-bad"><span class="rl">Low group</span><p>Zero clicks, zero barks. Highest unsub (0.26% vs BM 0.05%) and bounce (0.53% vs BM 0.37%). Costs list health with no return.</p></div>
+        </div>
+        <div class="rb rn"><span class="rl">Caveat — no Mid group in Polaris</span><p style="font-size:13px">High is frozen some weeks, Mid has zero buyers, Low holds the majority. Volume is too low and lopsided to run propensity-split tests.</p></div>
+        <div class="ns"><div class="mono9">Recommendations</div><ul>
+          <li>Leave targeting test live 3 additional weeks (June → 17 July) to build volume</li>
+          <li>For Low: use channel optimisation and adapted content rather than suppression</li>
+          <li><strong>Update (17 July):</strong> The propensity split was abandoned for Polaris. From this point, all Polaris tests treat the mop-up audience as one group and test at audience level where there is enough volume to learn.</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lead Gen panel -->
+  <div id="prop-leadgen" style="display:none">
+    <div style="font-size:13px;color:var(--ink3);margin-bottom:14px;font-family:var(--mono)">Mid underperforms; Low generates 92% of revenue — suppression hypothesis is wrong</div>
+    <div class="test-card">
+      <div class="test-head">
+        <div><span class="pill lp">Lead Gen</span><span class="test-title">Propensity Score Split</span><div class="test-period">June 2026</div></div>
+        <span class="verdict v-mixed">⚠️ Key hypothesis wrong</span>
+      </div>
+      <div class="test-body">
+        <div class="tw"><table>
+          <thead><tr><th class="tl">Group</th><th>Volume</th><th>Open rate</th><th>CTOR</th><th>Bounce</th><th>Unsub</th><th>Revenue/1k</th><th>Projects/1k</th><th>vs BM revenue</th></tr></thead>
+          <tbody>
+            <tr><td class="tl"><span class="pill ph">High</span></td><td>6,866</td><td>1.20%</td><td>0.43%</td><td>0.34%</td><td>0.06%</td><td>£223.40</td><td>36.70</td><td class="above">↑ above</td></tr>
+            <tr><td class="tl"><span class="pill pm">Mid</span></td><td>7,853</td><td>1.29%</td><td>4.40%</td><td>0.22%</td><td>0.07%</td><td>£3.75</td><td>0.89</td><td class="below">↓ below</td></tr>
+            <tr><td class="tl"><span class="pill pl">Low</span></td><td>4,851,948</td><td>0.91%</td><td>0.43%</td><td>0.32%</td><td>0.04%</td><td>£3.61</td><td>0.67</td><td class="below">↓ below</td></tr>
+          </tbody>
+        </table></div>
+        <div class="g3">
+          <div class="rb rg"><span class="rl">High — strong per-head</span><p>36.7 barks/1k, £223/1k — 54× more efficient than Low. Revenue/1k massively above benchmark.</p></div>
+          <div class="rb rn"><span class="rl">Mid — clicks, no barks</span><p>CTOR 4.40% but only 0.89 barks/1k. Category relevance problem — not an email problem.</p></div>
+          <div class="rb rb-bad"><span class="rl">🚨 Low — critical finding</span><p>92.7% of all Lead Gen barks (3,270) and 92% of revenue (£17,520). Suppression = catastrophic.</p></div>
+        </div>
+        <div class="ns"><div class="mono9">Recommendations</div><ul>
+          <li><strong>Low:</strong> Test reduced frequency + preferred channel. Do not suppress.</li>
+          <li><strong>High:</strong> Only content tests. Test increased frequency.</li>
+          <li><strong>Mid:</strong> Fix category relevance — test alternative high-volume categories.</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ LEAD GEN TESTS ═══ -->
+<div class="page" id="tab-leadgen">
+  <div style="margin-bottom:20px">
+    <div class="sec-eye">Step 2 — Lead Gen</div>
+    <div class="sec-title">Open Rate Improvements &amp; Channel Optimisation</div>
+    <div class="sec-sub">Following propensity score results: tailoring content and send strategy per group to improve overall conversion vs. the single-version benchmark</div>
+  </div>
+
+  <!-- TEST 1 -->
+  <div class="test-card">
+    <div class="test-head">
+      <div><span class="pill lp">Lead Gen</span><span class="test-title">Test 1 — Subject Line Personalisation</span><div class="test-period">14–22 July 2026</div></div>
+      <span class="verdict v-win">✅ Successful</span>
+    </div>
+    <div class="test-body">
+      <div class="hyp"><span class="hyp-label">Hypothesis</span>Replacing the generic, benefit-led control with subject lines that are specific, locally personalised, and matched to each band's motivation will lift open rate. Largest lift expected on Low (worst OR, most headroom).</div>
+
+      <div class="sl-box" style="margin-bottom:14px"><div class="mono9">Original control (all groups)</div><code>SL: Cleaning experts for a spotless home 🏠🫧</code><code>PH: Bark Cleaning Pros are here to help</code></div>
+
+      <div class="g2" style="margin-bottom:8px">
+        <!-- High SL left, High results right -->
+        <div class="sl-box"><div class="sl-group">High group change</div><code>SL: Find a cleaner in [location] now 🏠🫧</code><code>PH: Pick a top-rated pro and see prices today</code><div style="font-size:11px;color:var(--ink3);font-style:italic">Angle: Directness + location</div></div>
+        <div class="rb rn" style="margin-bottom:0"><span class="rl">High — not stat sig</span><p>+100% OR (p=0.19) ❌ — only 5 vs 10 opens, noise. CTR +19%, projects/1k +42%, revenue/1k +38% directionally positive.</p></div>
+      </div>
+
+      <div class="g2" style="margin-bottom:8px">
+        <div class="sl-box"><div class="sl-group">Mid group change</div><code>SL: Cleaners in [location] are booking up fast 🏠🫧</code><code>PH: Get your quotes in before they're gone</code><div style="font-size:11px;color:var(--ink3);font-style:italic">Angle: Scarcity</div></div>
+        <div class="rb rg" style="margin-bottom:0"><span class="rl">Mid — stat sig ✅</span><p>+104% OR (p=0.0002). CTR tripled. No conversions either arm — confirms category problem not email.</p></div>
+      </div>
+
+      <div class="g2" style="margin-bottom:14px">
+        <div class="sl-box"><div class="sl-group">Low group change</div><code>SL: Still thinking about a cleaner, [name]? 🏠🫧</code><code>PH: Top-rated pros in [location], ready when you are</code><div style="font-size:11px;color:var(--ink3);font-style:italic">Angle: Personal, conversational</div></div>
+        <div class="rb rg" style="margin-bottom:0"><span class="rl">Low — stat sig ✅</span><p>+20.8% OR (p=0.21 — directionally strong). CTR +19%, projects/1k +42%, revenue/1k +38%.</p></div>
+      </div>
+
+      <div class="ns"><div class="mono9">Next steps</div><ul><li>Implement new subject lines permanently for all groups</li><li>Begin STO test split by propensity group</li><li>Run same subject line test on Polaris</li></ul></div>
+      <div class="ids"><div class="mono9">Campaign IDs</div>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/14548366" target="_blank">↗ Control High: 14548366</a>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/18834832" target="_blank">↗ Control Mid: 18834832</a>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/18834836" target="_blank">↗ Control Low: 18834836</a>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/18949590" target="_blank" style="background:var(--good-bg);border-color:#86EFAC;color:var(--good)">↗ Test High: 18949590</a>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/18949606" target="_blank" style="background:var(--good-bg);border-color:#86EFAC;color:var(--good)">↗ Test Mid: 18949606</a>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/18949617" target="_blank" style="background:var(--good-bg);border-color:#86EFAC;color:var(--good)">↗ Test Low: 18949617</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEST 2 -->
+  <div class="test-card">
+    <div class="test-head">
+      <div><span class="pill lp">Lead Gen</span><span class="test-title">Test 2 — Send Time Optimisation (STO)</span><div class="test-period">22–30 July 2026</div></div>
+      <span class="verdict v-fail">❌ Unsuccessful</span>
+    </div>
+    <div class="test-body">
+      <div class="hyp"><span class="hyp-label">Hypothesis</span>Sending at each recipient's individually predicted best time rather than fixed 11am will lift open rate and CTR. Expected larger lift on High/Mid (engagement history exists) and negligible on Low (dormant users give algorithm little signal).</div>
+      <div class="g2" style="margin-bottom:14px">
+        <div class="sl-box"><div class="mono9">Control</div><p style="font-size:13px;color:var(--ink2)">Fixed send at <strong>11am</strong> on each recipient's logged preferred day</p></div>
+        <div class="sl-box"><div class="mono9">Test</div><p style="font-size:13px;color:var(--ink2)">Iterable <strong>STO</strong> — predicted best time, fallback 11am</p></div>
+      </div>
+      <div class="tw"><table>
+        <thead><tr><th class="tl">Group / Arm</th><th>OR uplift</th><th>Stat sig</th><th>Barks/1k</th><th>Revenue/1k</th><th>vs benchmark</th></tr></thead>
+        <tbody>
+          <tr><td class="tl">High — STO</td><td>-37% (p=0.45)</td><td>❌</td><td>No impact</td><td>No impact</td><td class="below">↓ below</td></tr>
+          <tr><td class="tl">Mid — STO</td><td>+11% (p=0.71)</td><td>❌</td><td>Barely moved</td><td>—</td><td class="below">↓ below</td></tr>
+          <tr><td class="tl">Low — STO</td><td>+4.7% (p=0)</td><td>✅</td><td>-10%</td><td>-26%</td><td class="below">↓ below</td></tr>
+        </tbody>
+      </table></div>
+      <div class="rb rb-bad"><span class="rl">Results — contradicted all predictions</span><p style="font-size:13px">High and Mid gave no readable signal. Low was actively hurt. Mid showed stat sig OR lift but barks/1k -10% and revenue/1k -26%.</p></div>
+      <div class="ns"><div class="mono9">Decision &amp; next steps</div><ul><li>Revert all groups to 11am fixed send time</li><li>Low: add push channel · Mid: promote alternative categories · High: increase frequency</li></ul></div>
+      <div class="ids"><div class="mono9">Campaign IDs</div>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/18949590" target="_blank">↗ Control High: 18949590</a>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/18949606" target="_blank">↗ Control Mid: 18949606</a>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/18949617" target="_blank">↗ Control Low: 18949617</a>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/19072620" target="_blank" style="background:var(--good-bg);border-color:#86EFAC;color:var(--good)">↗ Test High: 19072620</a>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/19072627" target="_blank" style="background:var(--good-bg);border-color:#86EFAC;color:var(--good)">↗ Test Mid: 19072627</a>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/19072633" target="_blank" style="background:var(--good-bg);border-color:#86EFAC;color:var(--good)">↗ Test Low: 19072633</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEST 3a -->
+  <div class="test-card">
+    <div class="test-head">
+      <div><span class="pill pl">Lead Gen — Low</span><span class="test-title">Test 3a — Push Channel Addition</span><div class="test-period">15–29 August 2026</div></div>
+      <span class="verdict v-pending">⏳ In progress</span>
+    </div>
+    <div class="test-body">
+      <div class="hyp"><span class="hyp-label">Hypothesis</span>Because Low buyers rarely open email, adding a push notification that bypasses the inbox will drive incremental barks versus an email-only holdout.</div>
+      <div class="sl-box" style="margin-bottom:14px"><div class="mono9">Push copy</div><code>Still thinking about a cleaner? 🏠</code><code>Top-rated pros in [location] are ready when you are</code></div>
+      <div class="g2" style="margin-bottom:14px">
+        <div>
+          <div class="mono9">Email (same for both arms — scroll to view full)</div>
+          <div class="ep-wrap ep-ctrl">
+            <iframe id="ep-3a" style="width:100%;height:260px;border:none;display:block"></iframe>
+            <div class="ep-bar">Control &amp; Test email · Template 24640897 · Scroll within to view full email</div>
+          </div>
+        </div>
+        <div class="sl-box" style="display:flex;flex-direction:column;gap:12px;justify-content:center">
+          <div style="font-size:12px;font-weight:600;color:var(--ink)">Test adds a push notification 📱</div>
+          <div class="push-mock">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><div style="width:30px;height:30px;background:#2d7af1;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px">🐕</div><div><div style="font-size:11px;color:#fff;font-weight:600">Bark</div><div style="font-size:10px;color:#9CA3AF">now</div></div></div>
+            <p style="font-size:13px;color:#fff;line-height:1.5;margin:0">Still thinking about a cleaner? 🏠</p>
+            <p style="font-size:12px;color:#9CA3AF;line-height:1.4;margin:5px 0 0">Top-rated pros in your area are ready when you are</p>
+          </div>
+          <p style="font-size:12px;color:var(--ink3)">Control: email only. Test: email + push.</p>
+        </div>
+      </div>
+      <div class="info">Results not yet available — check back after 29 August.</div>
+      <div class="ids"><div class="mono9">Campaign IDs</div>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/18949617" target="_blank">↗ Control email: 18949617</a>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/19209899" target="_blank" style="background:var(--good-bg);border-color:#86EFAC;color:var(--good)">↗ Test email: 19209899</a>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/19209961" target="_blank" style="background:var(--good-bg);border-color:#86EFAC;color:var(--good)">↗ Push: 19209961</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEST 3b -->
+  <div class="test-card">
+    <div class="test-head">
+      <div><span class="pill pm">Lead Gen — Mid</span><span class="test-title">Test 3b — Category Changes</span><div class="test-period">15–29 August 2026</div></div>
+      <span class="verdict v-pending">⏳ In progress</span>
+    </div>
+    <div class="test-body">
+      <div class="hyp"><span class="hyp-label">Hypothesis</span>Mid buyers click but don't place a bark — cleaning isn't the right fit. Surfacing alternative high-volume categories (Personal Trainers, Gardening) will lift bark conversion. Most clicks land on the generic bottom CTA, not cleaning CTAs.</div>
+      <div style="font-size:12px;font-weight:600;margin-bottom:10px">Before &amp; after — "Also popular in your area" section · Scroll within each to view full email</div>
+      <div class="g2" style="margin-bottom:14px">
+        <div>
+          <div class="mono9" style="color:var(--bad);margin-bottom:5px">Control — 18949606 · Web Design + Therapists</div>
+          <div class="ep-wrap ep-bad">
+            <iframe id="ep-3b-ctrl" style="width:100%;height:300px;border:none;display:block"></iframe>
+            <div class="ep-bar">Control · Template 24640885 · Scroll to view</div>
+          </div>
+        </div>
+        <div>
+          <div class="mono9" style="color:var(--good);margin-bottom:5px">Test — 19211031 · Personal Trainers + Gardening</div>
+          <div class="ep-wrap ep-good">
+            <iframe id="ep-3b-test" style="width:100%;height:300px;border:none;display:block"></iframe>
+            <div class="ep-bar">Test · Template 25093585 · Scroll to view</div>
+          </div>
+        </div>
+      </div>
+      <div class="info">Results not yet available — check back after 29 August. Future variants: Catering, Dog Training, Photography.</div>
+      <div class="ids"><div class="mono9">Campaign IDs</div>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/18949606" target="_blank">↗ Control: 18949606</a>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/19211031" target="_blank" style="background:var(--good-bg);border-color:#86EFAC;color:var(--good)">↗ Test: 19211031</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEST 3c -->
+  <div class="test-card">
+    <div class="test-head">
+      <div><span class="pill ph">Lead Gen — High</span><span class="test-title">Test 3c — Follow-up Email Addition</span><div class="test-period">15–29 August 2026</div></div>
+      <span class="verdict v-pending">⏳ In progress</span>
+    </div>
+    <div class="test-body">
+      <div class="hyp"><span class="hyp-label">Hypothesis</span>High buyers act on intent regardless of engagement. A second send to those who didn't place a bark will capture incremental barks without a meaningful rise in unsubscribes.</div>
+      <div class="sl-box" style="margin-bottom:14px"><div class="mono9">Follow-up email</div><code>SL: Still need a cleaner, [name]?</code><code>PH: Top-rated pros in [location] are ready to quote</code><ul style="padding-left:16px;margin-top:8px;font-size:13px;color:var(--ink2);line-height:1.8"><li>New hero image · Reduced body copy · Bottom cleaning CTA and non-cleaning categories removed</li></ul></div>
+      <div style="font-size:12px;font-weight:600;margin-bottom:8px">Follow-up email preview — campaign 19210522 · Scroll to view full</div>
+      <div class="ep-wrap ep-ctrl" style="max-width:480px;margin-bottom:14px">
+        <iframe id="ep-3c" style="width:100%;height:280px;border:none;display:block"></iframe>
+        <div class="ep-bar">Follow-up email · Template 25092915 · Scroll to view full</div>
+      </div>
+      <div class="info">Results not yet available — check back after 29 August.</div>
+      <div class="ids"><div class="mono9">Campaign IDs</div>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/18949590" target="_blank">↗ Control (email 1 only): 18949590</a>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/19210563" target="_blank" style="background:var(--good-bg);border-color:#86EFAC;color:var(--good)">↗ Test email 1: 19210563</a>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/19210522" target="_blank" style="background:var(--good-bg);border-color:#86EFAC;color:var(--good)">↗ Test follow-up: 19210522</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ POLARIS TESTS ═══ -->
+<div class="page" id="tab-polaris">
+  <div style="margin-bottom:20px">
+    <div class="sec-eye">Step 2 — Polaris</div>
+    <div class="sec-title">Open Rate Improvements &amp; Channel Optimisation</div>
+    <div class="sec-sub">Single audience from 17 July — volume too low and lopsided to split by propensity score</div>
+  </div>
+  <div class="info">⚠️ <strong>Key caveat:</strong> Polaris and Lead Gen behave very differently. Not all Lead Gen learnings transfer. From 17 July, all tests run at audience level.</div>
+
+  <!-- POLARIS TEST 1 -->
+  <div class="test-card">
+    <div class="test-head">
+      <div><span class="pill pp">Polaris</span><span class="test-title">Test 1 — Subject Line Personalisation</span><div class="test-period">22–30 July 2026</div></div>
+      <span class="verdict v-fail">❌ Unsuccessful</span>
+    </div>
+    <div class="test-body">
+      <div class="hyp"><span class="hyp-label">Hypothesis</span>Reuse the proven Lead Gen winner (personal/conversational variant) across the unified Polaris audience. We've proven this lifts Lead Gen opens +21% and flows through to +42% more barks.</div>
+      <div class="g2" style="margin-bottom:14px">
+        <div class="sl-box"><div class="mono9">Control (unchanged)</div><code>SL: Cleaning experts for a spotless home 🏠🫧</code><code>PH: Bark Cleaning Pros are here to help</code></div>
+        <div class="sl-box"><div class="mono9">Test — Lead Gen winner variant</div><code>SL: Still thinking about a cleaner, [name]? 🏠🫧</code><code>PH: Top-rated pros in [location], ready when you are</code></div>
+      </div>
+      <div class="tw"><table>
+        <thead><tr><th class="tl">Arm</th><th>OR direction</th><th>Stat sig</th><th>Downstream</th><th>vs Polaris benchmark</th></tr></thead>
+        <tbody>
+          <tr><td class="tl">Control</td><td>~1.52%</td><td>n/a</td><td>Stable</td><td class="above">At benchmark</td></tr>
+          <tr><td class="tl">Test (conversational)</td><td>-6.7%</td><td>❌ p=0.47</td><td>Majority negatively impacted</td><td class="below">↓ below</td></tr>
+        </tbody>
+      </table></div>
+      <div class="rb rb-bad" style="margin-top:14px"><span class="rl">Key learning — opposite of Lead Gen</span><p style="font-size:13px">The Polaris audience responds better to direct benefit-led statements. Not all Lead Gen learnings transfer — continue approaching Polaris tests independently.</p></div>
+      <div class="ns"><div class="mono9">Decision</div><ul><li>Revert subject line to control immediately</li><li>Treat all Polaris tests independently from Lead Gen</li></ul></div>
+      <div class="ids"><div class="mono9">Campaign IDs</div>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/17988536" target="_blank">↗ Control: 17988536</a>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/19072379" target="_blank" style="background:var(--good-bg);border-color:#86EFAC;color:var(--good)">↗ Test: 19072379</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- POLARIS TEST 2 -->
+  <div class="test-card">
+    <div class="test-head">
+      <div><span class="pill pp">Polaris</span><span class="test-title">Test 2 — Send Time Optimisation (STO)</span><div class="test-period">31 July–14 August 2026</div></div>
+      <span class="verdict v-mixed">— No clear winner</span>
+    </div>
+    <div class="test-body">
+      <div class="hyp"><span class="hyp-label">Hypothesis</span>STO has a better chance on Polaris than Lead Gen Low because Polaris users are more engaged and the model has more behavioural history. Run over 2 weeks minimum for sufficient sample size.</div>
+      <div class="g2" style="margin-bottom:14px">
+        <div class="sl-box"><div class="mono9">Control</div><p style="font-size:13px;color:var(--ink2)">Fixed send at <strong>11am</strong> on logged preferred day</p></div>
+        <div class="sl-box"><div class="mono9">Test</div><p style="font-size:13px;color:var(--ink2)">Iterable <strong>STO</strong> with 11am fallback</p></div>
+      </div>
+      <div class="tw"><table>
+        <thead><tr><th class="tl">Arm</th><th>OR</th><th>Stat sig</th><th>Projects/1k</th><th>Revenue/1k</th><th>vs benchmark</th></tr></thead>
+        <tbody>
+          <tr><td class="tl">Control (11am)</td><td>~1.00%</td><td>n/a</td><td>0</td><td>£0</td><td class="below">Revenue below BM</td></tr>
+          <tr><td class="tl">Test (STO)</td><td>+0.17pp</td><td>❌ p=0.57</td><td>0</td><td>£0</td><td class="below">Revenue below BM</td></tr>
+        </tbody>
+      </table></div>
+      <div class="rb rn" style="margin-top:14px"><span class="rl">No meaningful difference</span><p style="font-size:13px">Open rates near identical. Projects/1k and revenue/1k at 0 for both arms. No grounds to implement STO.</p></div>
+      <div class="ns"><div class="mono9">Decision</div><ul><li>Roll back to 11am</li><li>Begin channel test — both arms saw conversion decline over the 2-week test period</li></ul></div>
+      <div class="ids"><div class="mono9">Campaign IDs</div>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/17988536" target="_blank">↗ Control: 17988536</a>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/19208661" target="_blank" style="background:var(--good-bg);border-color:#86EFAC;color:var(--good)">↗ Test: 19208661</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- POLARIS TEST 3 -->
+  <div class="test-card">
+    <div class="test-head">
+      <div><span class="pill pp">Polaris</span><span class="test-title">Test 3 — Push Channel Addition</span><div class="test-period">15–29 August 2026</div></div>
+      <span class="verdict v-pending">⏳ In progress</span>
+    </div>
+    <div class="test-body">
+      <div class="hyp"><span class="hyp-label">Hypothesis</span>Polaris app users are engaged but rarely open email. Adding a push notification will drive incremental opens, taps and barks versus an email-only holdout.</div>
+
+      <div class="g2" style="margin-bottom:14px">
+        <div>
+          <div class="mono9">Test email — 19423464 · Scroll to view full</div>
+          <div class="ep-wrap ep-ctrl">
+            <iframe id="ep-pol3-test" style="width:100%;height:280px;border:none;display:block"></iframe>
+            <div class="ep-bar">Test email · Template 25408293 · Scroll to view full</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;justify-content:center">
+          <div class="sl-box"><div class="mono9">Push copy (added to test arm)</div><code>Still thinking about a cleaner? 🏠</code><code>Top-rated pros in [location] are ready when you are</code></div>
+          <div class="push-mock">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><div style="width:30px;height:30px;background:#2d7af1;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px">🐕</div><div><div style="font-size:11px;color:#fff;font-weight:600">Bark</div><div style="font-size:10px;color:#9CA3AF">now</div></div></div>
+            <p style="font-size:13px;color:#fff;line-height:1.5;margin:0">Still thinking about a cleaner? 🏠</p>
+            <p style="font-size:12px;color:#9CA3AF;line-height:1.4;margin:5px 0 0">Top-rated pros in your area are ready when you are</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="info">Results not yet available — check back after 29 August. For users without push eligibility: SMS vs WhatsApp vs email-only holdout planned next. Future copy variants: <strong>Direct</strong> — "Your cleaner is a tap away" / <strong>Curiosity</strong> — "See who's available in your area"</div>
+      <div class="ids"><div class="mono9">Campaign IDs</div>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/17988536" target="_blank">↗ Control email: 17988536</a>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/19423464" target="_blank" style="background:var(--good-bg);border-color:#86EFAC;color:var(--good)">↗ Test email: 19423464</a>
+        <a class="itbl-link" href="https://app.iterable.com/campaigns/19423471" target="_blank" style="background:var(--good-bg);border-color:#86EFAC;color:var(--good)">↗ Push: 19423471</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TMPLS = {
+  'ep-polaris-ctrl': '<html><head><style>body{margin:0;background:#f4f4f4;font-family:Lato,sans-serif}</style></head><body>\n<table width="600" align="center" style="background:#fff">\n<tr><td><a href="https://barkau.onelink.me/nmLC/cleaningau"><img src="https://library.iterable.com/2079/8947/57cc6f8935d44b12be4659580df46728-polaris-header-tp.png" width="600" style="width:100%;display:block"></a></td></tr>\n<tr><td><a href="https://www.bark.com/en/au/m/cleaners/"><img src="https://library.iterable.com/2079/8947/7b65c5b5a35943e0a1f8481cd0b817fa-17e0fb37-e923-46c0-8ffa-bc49e2b9df01.png" width="600" style="width:100%;display:block"></a></td></tr>\n<tr><td style="padding:5px 30px 25px;text-align:center"><a href="https://barkau.onelink.me/nmLC/cleaningau" style="display:inline-block;background:#2d7af1;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;font-size:18px">Find a house cleaner</a></td></tr>\n<tr><td style="padding:5px 30px;text-align:center;font-size:18px;color:#111539">A brand-new way to hire cleaners is here! Browse top-rated professionals, check real reviews, and choose the perfect fit for your home. Fast, easy, and reliable booking at your fingertips.</td></tr>\n<tr><td style="padding:15px 30px;text-align:center;font-size:22px;font-weight:bold;color:#121738">Goodbye grime, hello shine!</td></tr>\n<tr><td style="background:#f2f7ff;padding:10px 30px"><table width="100%"><tr>\n<td width="50%" style="padding-right:8px"><a href="https://barkau.onelink.me/nmLC/cleaningau"><img src="https://library.iterable.com/2079/8947/35c5275606b84cfa9dc384e9262ff611-Group-1321314625-4-1_1.png" width="255" style="width:100%;display:block"></a></td>\n<td width="50%" style="padding-left:8px"><a href="https://barkau.onelink.me/nmLC/cleaningau"><img src="https://library.iterable.com/2079/8947/60ad9dcf40af49449c777115d55b4d77-Group-1321314624-4-1_1.png" width="255" style="width:100%;display:block"></a></td>\n</tr></table></td></tr>\n<tr><td style="background:#f2f7ff;padding:10px 30px 25px;text-align:center"><a href="https://barkau.onelink.me/nmLC/cleaningau" style="display:inline-block;background:#2d7af1;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;font-size:18px">Search cleaning services</a></td></tr>\n<tr><td style="background:#f2f7ff;padding:10px 30px;text-align:center;font-size:22px;font-weight:bold;color:#121738">Experts for whatever you need</td></tr>\n<tr><td style="background:#f2f7ff;padding:10px"><table width="100%"><tr>\n<td width="33%" style="padding:5px"><a href="https://www.bark.com/en/au/m/personal-trainer/listing/"><img src="https://library.iterable.com/2079/8947/ca494b6900824363ba0c5cba32a0fdfe-23b81c82-50bc-4257-8a33-681aa5382c15.png" style="width:100%;display:block"></a></td>\n<td width="33%" style="padding:5px"><a href="https://www.bark.com/en/au/m/dj/listing/"><img src="https://library.iterable.com/2079/8947/590a252a15b54cb6a2c81d069584c073-db5cd9f3-4a75-4f07-bb07-e0a281cedb84.png" style="width:100%;display:block"></a></td>\n<td width="33%" style="padding:5px"><a href="https://www.bark.com/en/au/m/life-coaching/listing/"><img src="https://library.iterable.com/2079/8947/472af4ab21894bb59e8dfa8b2079836a-a430b84b-2ead-40cd-8715-1013f87d55fe.png" style="width:100%;display:block"></a></td>\n</tr></table></td></tr>\n</table></body></html>',
+  'ep-lg-ctrl': '<html><head><style>body{margin:0;background:#f4f4f4;font-family:Lato,sans-serif}</style></head><body>\n<table width="600" align="center" style="background:#fff">\n<tr><td style="padding:20px 30px"><img src="https://d3ok4umxkpta3t.cloudfront.net/email/email-headers/bark-logo.png" width="106" style="display:block"></td></tr>\n<tr><td><a href="https://www.bark.com/cleaners/"><img src="https://d15k2d11r6t6rl.cloudfront.net/public/users/Integrators/669d5713-9b6a-46bb-bd7e-c542cff6dd6a/e66521b7ab824d17a5d3f63b8624123e/AdobeStock_417842646.jpeg" width="600" style="width:100%;display:block"></a></td></tr>\n<tr><td style="padding:10px 30px"><p style="font-size:24px;color:#121738;margin:0">Get free quotes from Cleaners near you</p><hr style="border:1px solid #111539;margin:10px 0"></td></tr>\n<tr><td style="padding:0 30px 10px"><p style="font-size:18px;color:#111539">Rely on our cleaning experts for a sparkling home. Whether you need a thorough house cleaning, a deep scrub for your oven or a full deep clean, professionals are available on Bark right here in your area.</p><a href="https://www.bark.com/cleaners/" style="display:inline-block;background:#2d7af1;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;font-size:18px;margin-top:8px">Find a House Cleaner</a></td></tr>\n<tr><td style="padding:10px 30px"><table width="100%"><tr>\n<td width="50%"><a href="https://www.bark.com/cleaners"><img src="https://d15k2d11r6t6rl.cloudfront.net/public/users/Integrators/669d5713-9b6a-46bb-bd7e-c542cff6dd6a/e66521b7ab824d17a5d3f63b8624123e/editor_images/46ba869b-d3a0-4a92-9cce-5ca8b5344a7d.png" width="255" style="display:block;width:100%"></a></td>\n<td width="50%"><a href="https://www.bark.com/gutter-cleaning-repairs"><img src="https://d15k2d11r6t6rl.cloudfront.net/public/users/Integrators/669d5713-9b6a-46bb-bd7e-c542cff6dd6a/e66521b7ab824d17a5d3f63b8624123e/editor_images/5c679f36-d2b9-4991-9aa3-eacdea644832.png" width="255" style="display:block;width:100%"></a></td>\n</tr></table></td></tr>\n<tr><td style="padding:10px 30px"><table width="100%"><tr>\n<td width="50%"><a href="https://www.bark.com/oven-cleaners"><img src="https://d15k2d11r6t6rl.cloudfront.net/public/users/Integrators/669d5713-9b6a-46bb-bd7e-c542cff6dd6a/e66521b7ab824d17a5d3f63b8624123e/editor_images/5857a903-9e99-4302-89b3-71d3d07eefe7.png" width="255" style="display:block;width:100%"></a></td>\n<td width="50%"><a href="https://www.bark.com/deep-cleaning/"><img src="https://d15k2d11r6t6rl.cloudfront.net/public/users/Integrators/669d5713-9b6a-46bb-bd7e-c542cff6dd6a/e66521b7ab824d17a5d3f63b8624123e/editor_images/bc8fe577-23a7-4321-b951-78a259147d4a.png" width="255" style="display:block;width:100%"></a></td>\n</tr></table></td></tr>\n<tr><td style="padding:10px 30px"><a href="https://www.bark.com/cleaners/" style="display:inline-block;background:#2d7af1;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;font-size:18px">Search Cleaning Services</a></td></tr>\n<tr><td style="padding:10px 30px 20px"><p style="font-size:20px;font-weight:bold;color:#121738">Also popular in your area</p><table width="100%" style="margin-top:8px"><tr>\n<td width="50%" style="padding-right:8px"><a href="https://www.bark.com/web-design/"><img src="https://d15k2d11r6t6rl.cloudfront.net/public/users/Integrators/669d5713-9b6a-46bb-bd7e-c542cff6dd6a/e66521b7ab824d17a5d3f63b8624123e/editor_images/70d5855e-c0a2-480a-97f1-e6f5ed80e0a9.png" width="255" style="display:block;width:100%"></a></td>\n<td width="50%" style="padding-left:8px"><a href="https://www.bark.com/therapy/"><img src="https://d15k2d11r6t6rl.cloudfront.net/public/users/Integrators/669d5713-9b6a-46bb-bd7e-c542cff6dd6a/e66521b7ab824d17a5d3f63b8624123e/editor_images/ab3d1816-dd85-4b6c-8613-7ef1a1c126e9.png" width="255" style="display:block;width:100%"></a></td>\n</tr></table><a href="https://www.bark.com" style="display:inline-block;background:#2d7af1;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;font-size:18px;margin-top:16px">Find a professional</a></td></tr>\n</table></body></html>',
+  'ep-3a': '<html><head><style>body{margin:0;background:#f4f4f4;font-family:Lato,sans-serif}</style></head><body>\n<table width="600" align="center" style="background:#fff">\n<tr><td style="padding:20px 30px"><img src="https://d3ok4umxkpta3t.cloudfront.net/email/email-headers/bark-logo.png" width="106" style="display:block"></td></tr>\n<tr><td><img src="https://library.iterable.com/2079/8947/26e4a687f3364594aa9e336ebebda880-AdobeStock_417842646.jpg" width="600" style="width:100%;display:block"></td></tr>\n<tr><td style="padding:10px 30px"><p style="font-size:24px;color:#121738;margin:0">Get free quotes from Cleaners near you</p><hr style="border:1px solid #111539;margin:10px 0"></td></tr>\n<tr><td style="padding:0 30px 10px"><p style="font-size:18px;color:#111539">Rely on our cleaning experts for a sparkling home.</p><a href="https://www.bark.com/cleaners/" style="display:inline-block;background:#2d7af1;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;font-size:18px;margin-top:8px">Find a House Cleaner</a></td></tr>\n<tr><td style="padding:10px 30px"><table width="100%"><tr>\n<td width="50%"><img src="https://library.iterable.com/2079/8947/8215b7484e194c189c219165a077b62e-46ba869b-d3a0-4a92-9cce-5ca8b5344a7d.png" width="255" style="display:block;width:100%"></td>\n<td width="50%"><img src="https://library.iterable.com/2079/8947/8fb45c61a027436bb09b462888942fe2-5c679f36-d2b9-4991-9aa3-eacdea644832.png" width="255" style="display:block;width:100%"></td>\n</tr></table></td></tr>\n<tr><td style="padding:10px 30px 20px"><p style="font-size:20px;font-weight:bold;color:#121738">Also popular in your area</p><table width="100%"><tr>\n<td width="50%"><img src="https://library.iterable.com/2079/8947/915954ef1b0c4a78bae29e227f1c7532-70d5855e-c0a2-480a-97f1-e6f5ed80e0a9.png" width="255" style="display:block;width:100%"></td>\n<td width="50%"><img src="https://library.iterable.com/2079/8947/663cd9eb008d4ba4b65d15280d4f835f-ab3d1816-dd85-4b6c-8613-7ef1a1c126e9.png" width="255" style="display:block;width:100%"></td>\n</tr></table><a href="https://www.bark.com" style="display:inline-block;background:#2d7af1;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;font-size:18px;margin-top:16px">Find a professional</a></td></tr>\n</table></body></html>',
+  'ep-3b-ctrl': '<html><head><style>body{margin:0;background:#f4f4f4;font-family:Lato,sans-serif}</style></head><body>\n<table width="600" align="center" style="background:#fff">\n<tr><td style="padding:20px 30px"><img src="https://d3ok4umxkpta3t.cloudfront.net/email/email-headers/bark-logo.png" width="106" style="display:block"></td></tr>\n<tr><td><a href="https://www.bark.com/cleaners/"><img src="https://d15k2d11r6t6rl.cloudfront.net/public/users/Integrators/669d5713-9b6a-46bb-bd7e-c542cff6dd6a/e66521b7ab824d17a5d3f63b8624123e/AdobeStock_417842646.jpeg" width="600" style="width:100%;display:block"></a></td></tr>\n<tr><td style="padding:10px 30px"><p style="font-size:24px;color:#121738;margin:0">Get free quotes from Cleaners near you</p><hr style="border:1px solid #111539;margin:10px 0"></td></tr>\n<tr><td style="padding:0 30px 10px"><p style="font-size:18px;color:#111539">Rely on our cleaning experts for a sparkling home. Whether you need a thorough house cleaning, a deep scrub for your oven or a full deep clean, professionals are available on Bark right here in your area.</p><a href="https://www.bark.com/cleaners/" style="display:inline-block;background:#2d7af1;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;font-size:18px;margin-top:8px">Find a House Cleaner</a></td></tr>\n<tr><td style="padding:10px 30px"><table width="100%"><tr>\n<td width="50%"><a href="https://www.bark.com/cleaners"><img src="https://d15k2d11r6t6rl.cloudfront.net/public/users/Integrators/669d5713-9b6a-46bb-bd7e-c542cff6dd6a/e66521b7ab824d17a5d3f63b8624123e/editor_images/46ba869b-d3a0-4a92-9cce-5ca8b5344a7d.png" width="255" style="display:block;width:100%"></a></td>\n<td width="50%"><a href="https://www.bark.com/gutter-cleaning-repairs"><img src="https://d15k2d11r6t6rl.cloudfront.net/public/users/Integrators/669d5713-9b6a-46bb-bd7e-c542cff6dd6a/e66521b7ab824d17a5d3f63b8624123e/editor_images/5c679f36-d2b9-4991-9aa3-eacdea644832.png" width="255" style="display:block;width:100%"></a></td>\n</tr></table></td></tr>\n<tr><td style="padding:10px 30px"><table width="100%"><tr>\n<td width="50%"><a href="https://www.bark.com/oven-cleaners"><img src="https://d15k2d11r6t6rl.cloudfront.net/public/users/Integrators/669d5713-9b6a-46bb-bd7e-c542cff6dd6a/e66521b7ab824d17a5d3f63b8624123e/editor_images/5857a903-9e99-4302-89b3-71d3d07eefe7.png" width="255" style="display:block;width:100%"></a></td>\n<td width="50%"><a href="https://www.bark.com/deep-cleaning/"><img src="https://d15k2d11r6t6rl.cloudfront.net/public/users/Integrators/669d5713-9b6a-46bb-bd7e-c542cff6dd6a/e66521b7ab824d17a5d3f63b8624123e/editor_images/bc8fe577-23a7-4321-b951-78a259147d4a.png" width="255" style="display:block;width:100%"></a></td>\n</tr></table></td></tr>\n<tr><td style="padding:10px 30px"><a href="https://www.bark.com/cleaners/" style="display:inline-block;background:#2d7af1;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;font-size:18px">Search Cleaning Services</a></td></tr>\n<tr><td style="padding:10px 30px 20px"><p style="font-size:20px;font-weight:bold;color:#121738">Also popular in your area</p><table width="100%" style="margin-top:8px"><tr>\n<td width="50%" style="padding-right:8px"><a href="https://www.bark.com/web-design/"><img src="https://d15k2d11r6t6rl.cloudfront.net/public/users/Integrators/669d5713-9b6a-46bb-bd7e-c542cff6dd6a/e66521b7ab824d17a5d3f63b8624123e/editor_images/70d5855e-c0a2-480a-97f1-e6f5ed80e0a9.png" width="255" style="display:block;width:100%"></a></td>\n<td width="50%" style="padding-left:8px"><a href="https://www.bark.com/therapy/"><img src="https://d15k2d11r6t6rl.cloudfront.net/public/users/Integrators/669d5713-9b6a-46bb-bd7e-c542cff6dd6a/e66521b7ab824d17a5d3f63b8624123e/editor_images/ab3d1816-dd85-4b6c-8613-7ef1a1c126e9.png" width="255" style="display:block;width:100%"></a></td>\n</tr></table><a href="https://www.bark.com" style="display:inline-block;background:#2d7af1;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;font-size:18px;margin-top:16px">Find a professional</a></td></tr>\n</table></body></html>',
+  'ep-3b-test': '<html><head><style>body{margin:0;background:#f4f4f4;font-family:Lato,sans-serif}</style></head><body>\n<table width="600" align="center" style="background:#fff">\n<tr><td style="padding:20px 30px"><img src="https://d3ok4umxkpta3t.cloudfront.net/email/email-headers/bark-logo.png" width="106" style="display:block"></td></tr>\n<tr><td><img src="https://library.iterable.com/2079/8947/26e4a687f3364594aa9e336ebebda880-AdobeStock_417842646.jpg" width="600" style="width:100%;display:block"></td></tr>\n<tr><td style="padding:10px 30px"><p style="font-size:24px;color:#121738;margin:0">Get free quotes from Cleaners near you</p><hr style="border:1px solid #111539;margin:10px 0"></td></tr>\n<tr><td style="padding:0 30px 10px"><p style="font-size:18px;color:#111539">Rely on our cleaning experts for a sparkling home.</p><a href="https://www.bark.com/cleaners/" style="display:inline-block;background:#2d7af1;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;font-size:18px;margin-top:8px">Find a House Cleaner</a></td></tr>\n<tr><td style="padding:10px 30px"><table width="100%"><tr>\n<td width="50%"><img src="https://library.iterable.com/2079/8947/8215b7484e194c189c219165a077b62e-46ba869b-d3a0-4a92-9cce-5ca8b5344a7d.png" width="255" style="display:block;width:100%"></td>\n<td width="50%"><img src="https://library.iterable.com/2079/8947/8fb45c61a027436bb09b462888942fe2-5c679f36-d2b9-4991-9aa3-eacdea644832.png" width="255" style="display:block;width:100%"></td>\n</tr></table></td></tr>\n<tr><td style="padding:10px 30px 20px"><p style="font-size:20px;font-weight:bold;color:#121738">Also popular in your area</p><table width="100%" style="margin-top:8px"><tr>\n<td width="50%" style="padding-right:8px"><a href="https://www.bark.com/personal-trainer/"><img src="https://library.iterable.com/2079/8947/4b096533a2b44d9e8bfca1c026ccfc34-buyer_mopup_email_pt.jpg" width="255" style="display:block;width:100%"></a></td>\n<td width="50%" style="padding-left:8px"><a href="https://www.bark.com/gardeners/"><img src="https://library.iterable.com/2079/8947/1954ad085f22478cb9272859725ea72c-buyer_mopup_email_gardening.jpg" width="255" style="display:block;width:100%"></a></td>\n</tr></table><a href="https://www.bark.com" style="display:inline-block;background:#2d7af1;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;font-size:18px;margin-top:16px">Find a professional</a></td></tr>\n</table></body></html>',
+  'ep-3c': '<html><head><style>body{margin:0;background:#f4f4f4;font-family:Lato,sans-serif}</style></head><body>\n<table width="600" align="center" style="background:#fff">\n<tr><td style="padding:20px 30px"><img src="https://d3ok4umxkpta3t.cloudfront.net/email/email-headers/bark-logo.png" width="106" style="display:block"></td></tr>\n<tr><td><a href="https://www.bark.com/cleaners/"><img src="https://library.iterable.com/2079/8947/d58843db6a914ac5969093cce029c4d6-buyer_mopup_email_hero.png" width="600" style="width:100%;display:block"></a></td></tr>\n<tr><td style="padding:10px 30px"><p style="font-size:24px;color:#121738;margin:0">Just a nudge — cleaners near you are ready when you are</p><hr style="border:1px solid #111539;margin:10px 0"></td></tr>\n<tr><td style="padding:0 30px 20px"><p style="font-size:18px;color:#111539">Tell us what you need — cleaning pros in your area are ready to send you a quote. Compare top-rated pros on Bark.</p><a href="https://www.bark.com/cleaners/" style="display:inline-block;background:#2d7af1;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;font-size:18px;margin-top:12px">Find a House Cleaner</a></td></tr>\n<tr><td style="padding:10px 30px"><table width="100%"><tr>\n<td width="50%"><a href="https://www.bark.com/cleaners"><img src="https://library.iterable.com/2079/8947/8215b7484e194c189c219165a077b62e-46ba869b-d3a0-4a92-9cce-5ca8b5344a7d.png" width="255" style="display:block;width:100%"></a></td>\n<td width="50%"><a href="https://www.bark.com/gutter-cleaning-repairs"><img src="https://library.iterable.com/2079/8947/8fb45c61a027436bb09b462888942fe2-5c679f36-d2b9-4991-9aa3-eacdea644832.png" width="255" style="display:block;width:100%"></a></td>\n</tr></table></td></tr>\n</table></body></html>',
+  'ep-pol3-test': '<html><head><style>body{margin:0;background:#f4f4f4;font-family:Lato,sans-serif}</style></head><body>\n<table width="600" align="center" style="background:#fff">\n<tr><td><a href="https://barkau.onelink.me/nmLC/cleaningau"><img src="https://library.iterable.com/2079/8947/57cc6f8935d44b12be4659580df46728-polaris-header-tp.png" width="600" style="width:100%;display:block"></a></td></tr>\n<tr><td><a href="https://www.bark.com/en/au/m/cleaners/"><img src="https://library.iterable.com/2079/8947/7b65c5b5a35943e0a1f8481cd0b817fa-17e0fb37-e923-46c0-8ffa-bc49e2b9df01.png" width="600" style="width:100%;display:block"></a></td></tr>\n<tr><td style="padding:5px 30px 25px;text-align:center"><a href="https://barkau.onelink.me/nmLC/cleaningau" style="display:inline-block;background:#2d7af1;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;font-size:18px">Find a house cleaner</a></td></tr>\n<tr><td style="padding:5px 30px;text-align:center;font-size:18px;color:#111539">A brand-new way to hire cleaners is here! Browse top-rated professionals, check real reviews, and choose the perfect fit for your home. Fast, easy, and reliable booking at your fingertips.</td></tr>\n<tr><td style="padding:15px 30px;text-align:center;font-size:22px;font-weight:bold;color:#121738">Goodbye grime, hello shine!</td></tr>\n<tr><td style="background:#f2f7ff;padding:10px 30px"><table width="100%"><tr>\n<td width="50%" style="padding-right:8px"><a href="https://barkau.onelink.me/nmLC/cleaningau"><img src="https://library.iterable.com/2079/8947/35c5275606b84cfa9dc384e9262ff611-Group-1321314625-4-1_1.png" width="255" style="width:100%;display:block"></a></td>\n<td width="50%" style="padding-left:8px"><a href="https://barkau.onelink.me/nmLC/cleaningau"><img src="https://library.iterable.com/2079/8947/60ad9dcf40af49449c777115d55b4d77-Group-1321314624-4-1_1.png" width="255" style="width:100%;display:block"></a></td>\n</tr></table></td></tr>\n<tr><td style="background:#f2f7ff;padding:10px 30px 25px;text-align:center"><a href="https://barkau.onelink.me/nmLC/cleaningau" style="display:inline-block;background:#2d7af1;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;font-size:18px">Search cleaning services</a></td></tr>\n<tr><td style="background:#f2f7ff;padding:10px 30px;text-align:center;font-size:22px;font-weight:bold;color:#121738">Experts for whatever you need</td></tr>\n<tr><td style="background:#f2f7ff;padding:10px"><table width="100%"><tr>\n<td width="33%" style="padding:5px"><a href="https://www.bark.com/en/au/m/personal-trainer/listing/"><img src="https://library.iterable.com/2079/8947/ca494b6900824363ba0c5cba32a0fdfe-23b81c82-50bc-4257-8a33-681aa5382c15.png" style="width:100%;display:block"></a></td>\n<td width="33%" style="padding:5px"><a href="https://www.bark.com/en/au/m/dj/listing/"><img src="https://library.iterable.com/2079/8947/590a252a15b54cb6a2c81d069584c073-db5cd9f3-4a75-4f07-bb07-e0a281cedb84.png" style="width:100%;display:block"></a></td>\n<td width="33%" style="padding:5px"><a href="https://www.bark.com/en/au/m/life-coaching/listing/"><img src="https://library.iterable.com/2079/8947/472af4ab21894bb59e8dfa8b2079836a-a430b84b-2ead-40cd-8715-1013f87d55fe.png" style="width:100%;display:block"></a></td>\n</tr></table></td></tr>\n</table></body></html>'
+};
+
+// Load all iframes
+Object.entries(TMPLS).forEach(([id, html]) => {
+  const f = document.getElementById(id);
+  if (f) f.srcdoc = html;
+});
+
+function setPropAud(aud) {
+  document.getElementById('prop-polaris').style.display = aud === 'polaris' ? '' : 'none';
+  document.getElementById('prop-leadgen').style.display = aud === 'leadgen' ? '' : 'none';
+  const polBtn = document.getElementById('btn-polaris');
+  const lgBtn = document.getElementById('btn-leadgen');
+  if (aud === 'polaris') {
+    polBtn.style.background = 'var(--polaris)'; polBtn.style.color = '#fff';
+    lgBtn.style.background = 'var(--surface)'; lgBtn.style.color = 'var(--leadgen)';
+  } else {
+    lgBtn.style.background = 'var(--leadgen)'; lgBtn.style.color = '#fff';
+    polBtn.style.background = 'var(--surface)'; polBtn.style.color = 'var(--polaris)';
+  }
+}
+
+function showTab(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>
